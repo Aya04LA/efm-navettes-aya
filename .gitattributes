@@ -2,3 +2,6 @@
 *.py text eol=lf
 *.tsv text eol=lf
 *.csv text eol=lf
+*.parquet binary
+*.joblib binary
+*.woff2 binary

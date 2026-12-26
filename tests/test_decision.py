@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 import recommander
 import redis
+from coeur import donnees as d
 
 from commun import acces, config, protocole
 
@@ -32,6 +33,14 @@ def test_cache_sans_redis(monkeypatch):
         def get(self, k): raise redis.exceptions.ConnectionError
     monkeypatch.setattr(cache, "client", Arrete())
     assert cache.lire_creneaux("28", lambda ligne: [ligne]) == (["28"], "MongoDB (Redis indisponible)")
+
+
+def test_la_plateforme_applique_la_meme_regle():
+    """Sans MongoDB, l'application lit l'export et ne remplace pas la vraie base."""
+    avant = acces.base, recommander.base
+    d._decision_export.clear(); p = d.decision()[0][0]
+    assert (p["ligne_id"], p["heure"], p["nb_retards"], p["nb_trajets"]) == ("28", 17, 175, 293)
+    assert (acces.base, recommander.base) == avant
 
 
 def installer(monkeypatch, creneaux, modeles):

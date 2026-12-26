@@ -1,6 +1,0 @@
-# Versions fixees pour l'application en ligne.
-streamlit==1.69.0
-pandas==3.1.2
-pymongo==4.20.3
-mongomock==4.3.0
-redis==8.2.1

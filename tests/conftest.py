@@ -8,9 +8,11 @@ import pytest
 
 RACINE = Path(__file__).resolve().parents[1]
 # Adresses volontairement fermees : meme resultat sur un PC relie a la VM et sur GitHub.
-os.environ.update(EFM_MONGO="mongodb://127.0.0.1:9", EFM_REDIS_PORT="9", EFM_DONNEES=str(RACINE / "10_dashboard/ressources"), PYTHONUTF8="1")
-for d in (RACINE, RACINE / "09_redis", RACINE / "10_dashboard"):
+os.environ.update(EFM_MONGO="mongodb://127.0.0.1:9", EFM_REDIS_PORT="9", EFM_HDFS="http://127.0.0.1:9", EFM_YARN="http://127.0.0.1:9", PYTHONUTF8="1")
+os.environ.pop("EFM_DONNEES", None)
+for d in (RACINE / "09_redis", RACINE / "10_dashboard", RACINE, RACINE / "plateforme"):
     sys.path.insert(0, str(d))
+import coeur.chemins  # noqa: E402, F401  (fixe le dossier des donnees avant tout autre import)
 
 
 def charger_script(chemin):

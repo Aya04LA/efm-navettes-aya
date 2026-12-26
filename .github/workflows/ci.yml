@@ -37,10 +37,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - nom: traitement et entraînement
-            fichiers: tests/test_traitement.py
-          - nom: décision, imports et démarrage
-            fichiers: tests/test_decision.py tests/test_application.py
+          - nom: traitement et décision
+            fichiers: tests/test_traitement.py tests/test_decision.py tests/test_donnees.py
+          - nom: modèles
+            fichiers: tests/test_modeles.py
+          - nom: imports, démarrage et pages
+            fichiers: tests/test_application.py
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -48,7 +50,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: |
-            10_dashboard/requirements.txt
+            plateforme/requirements.txt
             tests/requirements.txt
       - run: pip install -r tests/requirements.txt
       - run: pip check

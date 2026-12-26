@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_URL: https://navettes-decision.streamlit.app
+  APP_URL: https://navettes-du-campus-aya.streamlit.app
 
 jobs:
   publier:

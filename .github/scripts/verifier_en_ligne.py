@@ -7,7 +7,7 @@ import time
 
 from playwright.sync_api import Error, sync_playwright
 
-PAGES = {"": "ligne 28, entre 17 h et 18 h"}  # une seule page : Decision
+PAGES = {"": "Vue d'ensemble", "reseau": "Carte du réseau", "creneaux": "Créneaux", "ia": "prédiction", "decision": "ligne 28, entre 17 h et 18 h", "systeme": "Données et services"}
 REVEIL = "Yes, get this app back up"
 
 

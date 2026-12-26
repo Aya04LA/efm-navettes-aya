@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Aya04LA/efm-navettes-aya/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aya04LA/efm-navettes-aya/actions/workflows/ci.yml)
 [![CD](https://github.com/Aya04LA/efm-navettes-aya/actions/workflows/cd.yml/badge.svg)](https://github.com/Aya04LA/efm-navettes-aya/actions/workflows/cd.yml)
-[![Application Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://navettes-decision.streamlit.app)
+[![Application Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://navettes-du-campus-aya.streamlit.app)
 
 Projet de fin de module, Big Data et bases de données NoSQL, ISMAGI 2026-2027.
 Binôme : Aya Laajoul et Kaoutar Mezouahi. Encadrant : Pr AISSA Mohamed Khalil.
@@ -22,9 +22,10 @@ Binôme : Aya Laajoul et Kaoutar Mezouahi. Encadrant : Pr AISSA Mohamed Khalil.
 | `10_dashboard` | Page Décision et règle de recommandation | tableau de bord Streamlit |
 | `11_modeles` | Gradient boosting | mesures et courbes de réglage |
 | `commun` | Fichiers identiques dans les deux dépôts | chemins, protocole des modèles |
+| `plateforme` | Application du binôme, sur six pages | [navettes-du-campus-aya.streamlit.app](https://navettes-du-campus-aya.streamlit.app) |
 | `tests` | Tests automatiques, sans Hadoop, MongoDB ni Redis | lancés par la CI |
 
-La partie de Kaoutar est dans [efm-navettes-kaoutar](https://github.com/K40ut4r/efm-navettes-kaoutar). L'application commune du binôme est sur [navettes-du-campus.streamlit.app](https://navettes-du-campus.streamlit.app).
+La partie de Kaoutar est dans [efm-navettes-kaoutar](https://github.com/K40ut4r/efm-navettes-kaoutar).
 
 ## Les deux jobs Hadoop Streaming
 
@@ -52,19 +53,21 @@ Placez les deux dépôts côte à côte ; `donnees` se crée à côté d'eux. In
 
 Pour essayer sans le fichier complet, copiez `echantillon/trajets_clean.csv` (1 000 trajets) dans `donnees/nettoye/`.
 
-## Page Décision en ligne
+## Application en ligne
 
-[navettes-decision.streamlit.app](https://navettes-decision.streamlit.app) affiche la page Décision sans PC ni machine virtuelle. `10_dashboard/en_ligne.py` charge les documents exportés de MongoDB dans une base en mémoire, puis exécute `app.py` et la règle de recommandation sans les modifier.
+La même application est publiée deux fois sur Streamlit Community Cloud, une fois par compte : [celle d'Aya](https://navettes-du-campus-aya.streamlit.app) et [celle de Kaoutar](https://navettes-du-campus.streamlit.app). Elle réunit le travail du binôme. La page « Données et services » indique qui a réalisé chaque étape.
+
+Elle ne dépend ni du PC ni de la machine virtuelle : elle lit les fichiers de `plateforme/ressources` (45 Mo).
 
 ```
-pip install -r 10_dashboard/requirements.txt
-streamlit run 10_dashboard/en_ligne.py
+pip install -r plateforme/requirements.txt
+streamlit run plateforme/app.py
 ```
 
 | Réglage sur Streamlit Community Cloud | Valeur |
 |---|---|
 | Branche | `production` |
-| Fichier principal | `10_dashboard/en_ligne.py` |
+| Fichier principal | `plateforme/app.py` |
 | Version de Python | 3.14 |
 | Secrets | aucun |
 
@@ -79,8 +82,8 @@ push sur main         ->  CI réussie  ->  CD : la branche production avance  ->
 
 | Workflow | Travail |
 |---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | Ruff, puis tests des variables, des jobs Streaming, du cache, de la règle de décision, de l'entraînement sur l'échantillon et de la page Décision |
-| [`cd.yml`](.github/workflows/cd.yml) | avance `production` jusqu'au commit testé, puis ouvre le site public et vérifie sa version et sa recommandation |
+| [`ci.yml`](.github/workflows/ci.yml) | Ruff, puis tests des variables, des jobs Streaming, du cache, de la règle de décision, des modèles et des six pages |
+| [`cd.yml`](.github/workflows/cd.yml) | avance `production` jusqu'au commit testé, puis ouvre le site public et vérifie sa version et ses six pages |
 
 Ne modifiez pas `production` à la main. Pour annuler une version, faites un `git revert` sur `main`.
 
