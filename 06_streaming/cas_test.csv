@@ -1,0 +1,8 @@
+service_date,half_trip_id,ligne_id,direction,type_suivi,heure_depart,depart_prevu,duree_prevue_min,nb_arrets,retard_depart_s,retard_s,en_retard
+2024-04-01,1,01,Inbound,Headway,8,08:05,30,7,0,600,1
+2024-04-01,2,01,Outbound,Headway,8,08:20,30,7,660,900,1
+2024-04-01,3,01,Inbound,Headway,8,08:40,30,7,30,599,0
+2024-04-02,4,01,Inbound,Headway,8,08:05,30,7,,-60,0
+2024-04-01,5,01,Inbound,Headway,17,17:10,35,7,60,1200,1
+2024-04-01,6,28,Outbound,Schedule,17,17:15,25,6,0,120,0
+2024-04-06,7,28,Outbound,Schedule,17,17:15,25,6,700,720,1
