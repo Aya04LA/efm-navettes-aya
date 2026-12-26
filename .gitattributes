@@ -5,3 +5,5 @@
 *.parquet binary
 *.joblib binary
 *.woff2 binary
+# Les carnets ne comptent pas dans les langages affiches par GitHub
+*.ipynb linguist-documentation

@@ -1,0 +1,82 @@
+packageJobJar: [/tmp/hadoop-unjar10481500118527161461/] [] /tmp/streamjob3094939566022160889.jar tmpDir=null
+2026-12-26 12:29:31,837 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at /0.0.0.0:8032
+2026-12-26 12:29:32,151 INFO client.DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at /0.0.0.0:8032
+2026-12-26 12:29:32,435 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/ubuhadoop/.staging/job_1798288043543_0003
+2026-12-26 12:29:33,736 INFO mapred.FileInputFormat: Total input files to process : 1
+2026-12-26 12:29:34,228 INFO mapreduce.JobSubmitter: number of splits:5
+2026-12-26 12:29:34,505 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1798288043543_0003
+2026-12-26 12:29:34,505 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-12-26 12:29:34,790 INFO conf.Configuration: resource-types.xml not found
+2026-12-26 12:29:34,791 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-12-26 12:29:34,872 INFO impl.YarnClientImpl: Submitted application application_1798288043543_0003
+2026-12-26 12:29:34,940 INFO mapreduce.Job: The url to track the job: http://Ubuntu-Hadoop:8088/proxy/application_1798288043543_0003/
+2026-12-26 12:29:34,942 INFO mapreduce.Job: Running job: job_1798288043543_0003
+2026-12-26 12:29:43,183 INFO mapreduce.Job: Job job_1798288043543_0003 running in uber mode : false
+2026-12-26 12:29:43,184 INFO mapreduce.Job:  map 0% reduce 0%
+2026-12-26 12:29:58,668 INFO mapreduce.Job:  map 20% reduce 0%
+2026-12-26 12:29:59,683 INFO mapreduce.Job:  map 100% reduce 0%
+2026-12-26 12:30:06,782 INFO mapreduce.Job:  map 100% reduce 100%
+2026-12-26 12:30:06,815 INFO mapreduce.Job: Job job_1798288043543_0003 completed successfully
+2026-12-26 12:30:06,904 INFO mapreduce.Job: Counters: 55
+	File System Counters
+		FILE: Number of bytes read=5788386
+		FILE: Number of bytes written=13503383
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=18010306
+		HDFS: Number of bytes written=336801
+		HDFS: Number of read operations=20
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed map tasks=1
+		Launched map tasks=5
+		Launched reduce tasks=1
+		Data-local map tasks=5
+		Total time spent by all maps in occupied slots (ms)=69178
+		Total time spent by all reduces in occupied slots (ms)=4819
+		Total time spent by all map tasks (ms)=69178
+		Total time spent by all reduce tasks (ms)=4819
+		Total vcore-milliseconds taken by all map tasks=69178
+		Total vcore-milliseconds taken by all reduce tasks=4819
+		Total megabyte-milliseconds taken by all map tasks=70838272
+		Total megabyte-milliseconds taken by all reduce tasks=4934656
+	Map-Reduce Framework
+		Map input records=282302
+		Map output records=282301
+		Map output bytes=5223778
+		Map output materialized bytes=5788410
+		Input split bytes=635
+		Combine input records=0
+		Combine output records=0
+		Reduce input groups=16724
+		Reduce shuffle bytes=5788410
+		Reduce input records=282301
+		Reduce output records=16724
+		Spilled Records=564602
+		Shuffled Maps =5
+		Failed Shuffles=0
+		Merged Map outputs=5
+		GC time elapsed (ms)=748
+		CPU time spent (ms)=19830
+		Physical memory (bytes) snapshot=1688879104
+		Virtual memory (bytes) snapshot=16561471488
+		Total committed heap usage (bytes)=988807168
+		Peak Map Physical memory (bytes)=305922048
+		Peak Map Virtual memory (bytes)=2761543680
+		Peak Reduce Physical memory (bytes)=239349760
+		Peak Reduce Virtual memory (bytes)=2762985472
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=18009671
+	File Output Format Counters 
+		Bytes Written=336801
+2026-12-26 12:30:06,904 INFO streaming.StreamJob: Output directory: /user/ubuhadoop/efm_navettes/resultats/jours
