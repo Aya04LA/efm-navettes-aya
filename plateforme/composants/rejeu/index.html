@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les bus en mouvement</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="rejeu.css">
+</head>
+<body>
+<main id="app" hidden>
+  <section class="barre">
+    <button id="jouer" class="jouer" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dessin" d=""/></svg></button>
+    <div class="heure"><b id="horloge">17:00</b><span id="date"></span></div>
+    <div class="compte"><b id="n-route">0</b><span>bus en route</span></div>
+    <div class="compte tard"><b id="n-tard">0</b><span>en retard de 10 min ou plus</span></div>
+    <fieldset class="vitesse"><legend>Vitesse</legend>
+      <label><input type="radio" name="v" value="30"><span>Lente</span></label><label><input type="radio" name="v" value="120" checked><span>Normale</span></label><label><input type="radio" name="v" value="600"><span>Rapide</span></label>
+    </fieldset>
+  </section>
+  <section class="temps">
+    <canvas id="affluence" aria-hidden="true"></canvas>
+    <input id="curseur" type="range" min="240" max="1500" step="1" value="1020" aria-label="Heure de la journée">
+    <div id="heures" class="heures"></div>
+    <p class="aide">Bus en route au fil de la journée, <i class="r"></i> dont ceux en retard. Faites glisser le curseur, ou cliquez sur une heure.</p>
+  </section>
+  <section class="scene">
+    <div class="cadre">
+      <div id="carte"></div><canvas id="bus" role="img" aria-label="Carte des bus en mouvement. La liste des bus les plus en retard est à côté."></canvas>
+      <div class="legende"><span><i style="background:var(--Faible)"></i>À l'heure</span><span><i style="background:var(--Modere)"></i>5 à 10 min</span><span><i class="g" style="background:var(--Critique)"></i>10 min ou plus</span></div>
+      <div id="bulle" class="bulle" hidden></div>
+      <p id="sans-fond" class="sans-fond" hidden>Le plan des rues n'a pas pu être chargé. Les lignes et les bus restent visibles.</p>
+    </div>
+    <aside>
+      <div id="fiche" hidden>
+        <button id="fermer" class="lien">← Retour à la liste</button>
+        <h2 id="f-titre"></h2><p id="f-vers"></p>
+        <div class="trajet"><i id="f-avance"></i></div>
+        <dl id="f-detail"></dl>
+        <button id="suivre" class="bouton" aria-pressed="true">Ne plus suivre ce bus</button>
+      </div>
+      <div id="liste"><h2>Les plus en retard à cet instant</h2><p>Cliquez sur un bus pour le suivre, ici ou sur la carte.</p><ol id="pires"></ol><p id="aucun" hidden>Aucun bus n'a 10 minutes de retard à cette heure.</p></div>
+    </aside>
+  </section>
+</main>
+<script src="maplibre-gl.js"></script>
+<script src="rejeu.js"></script>
+</body>
+</html>

@@ -170,6 +170,13 @@ def nom_ligne(x):
     return f"{x} · {nom}" if nom else x
 
 
+def vers(ligne, sens):
+    """Destination observee de la ligne dans ce sens : plus claire que « aller » et « retour »."""
+    bouts = reseau()["lignes"].get(ligne, {}).get("terminus", {}).get(sens)
+    nom = reseau()["arrets"].get(bouts[1], {}).get("nom") if bouts else None
+    return nom or {"Outbound": "aller", "Inbound": "retour"}[sens]
+
+
 def filtrer(t, lignes_=(), jours="Tous", dates=None, heures=None, sens="Tous"):
     if lignes_: t = t[t["ligne_id"].isin(lignes_)]
     if jours != "Tous": t = t[(t["jour"] >= 6) == (jours == "Week-end")]

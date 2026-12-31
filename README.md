@@ -35,11 +35,11 @@
   <a href="https://navettes-du-campus-aya.streamlit.app"><img src="docs/assets/dashboard.png" width="100%" alt="Overview page: key indicators and daily delay rate"></a>
 </p>
 
-| Network map | Decision support |
+| Buses in motion | Decision support |
 |---|---|
-| ![Map of the bus lines coloured by delay level](docs/assets/network.png) | ![Recommendation: line 28 between 17:00 and 18:00](docs/assets/decision.png) |
+| ![Map replaying a real day: each bus moves along its line, coloured by its delay](docs/assets/buses.gif) | ![Recommendation: line 28 between 17:00 and 18:00](docs/assets/decision.png) |
 | **Time slots** | **Prediction center** |
-| ![Delay rate by line and hour](docs/assets/time-slots.png) | ![Comparison of the two models and the baseline](docs/assets/prediction.png) |
+| ![Delay rate by line and hour](docs/assets/time-slots.png) | ![Risk of delay for a chosen bus, according to both models](docs/assets/prediction.png) |
 
 ## 🎯 Project Overview
 
@@ -56,13 +56,15 @@ The campus has no published data, so the project uses the buses of Boston: [MBTA
 | Module | What it does |
 |---|---|
 | 📊 **Overview** | Key indicators, daily trend and the lines with the most delays |
-| 🗺️ **Network Map** | Lines and stops of April 2024, coloured by delay level |
+| 🗺️ **Network Map** | A real day of April 2024 replayed with moving buses, or the month's delays by line and stop |
 | 🕒 **Time Slots** | Delay rate by line and departure hour |
-| 🤖 **Prediction Center** | Comparison of the two models and a trip simulator |
+| 🤖 **Prediction Center** | Risk of delay for the bus you choose, then the comparison of the two models |
 | 💡 **Decision Support** | Recommended departure, with the reasons and the limits |
 | 🗄️ **Data & Services** | Hadoop, MongoDB and Redis outputs, and who did what |
 
 The interface is in French.
+
+**How the buses move.** The departure and arrival times of each bus are measured. Between them, the position is estimated: the bus follows the official route at constant speed. It is a replay of Boston buses, not a live feed.
 
 ## 📈 Key Dashboard Indicators
 

@@ -1,6 +1,5 @@
 """Les deux themes : jetons de couleur, feuille de style et modele Plotly. Tout le reste lit ces jetons."""
 import plotly.graph_objects as go
-import plotly.io as pio
 import streamlit as st
 
 JETONS = {
@@ -48,7 +47,7 @@ def modele_plotly():
 
 
 def appliquer():
-    j = J(); pio.templates["navettes"] = modele_plotly(); pio.templates.default = "navettes"
+    j = J()
     v = "".join(f"--{k}:{x};" for k, x in j.items() if isinstance(x, str) and k not in ("carte", "schema")).replace("--Modéré", "--Modere").replace("--Élevé", "--Eleve")
     from pathlib import Path
     css = (Path(__file__).parent / "style.css").read_text(encoding="utf-8")

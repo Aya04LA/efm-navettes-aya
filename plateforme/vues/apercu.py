@@ -7,7 +7,14 @@ from composants import ui
 from composants.theme import J, alpha
 
 j, T = J(), d.trajets()
-ui.entete("Vue d'ensemble", f"Où en est le réseau ? Un trajet est en retard s'il arrive au dernier arrêt avec au moins {d.SEUIL} minutes de retard.")
+ui.entete("Vue d'ensemble", "Les bus de Boston, pendant un mois, pour décider où un campus devrait ajouter une navette.")
+tg, hg = d.taux_global(), d.taux(T[T["heure_depart"].between(d.H0, d.H1)], "heure_depart"); hp = hg.loc[hg["taux"].idxmax()]; pr = d.decision()[0]
+st.html(f'<div class="heros"><h2>Environ 1 bus sur {round(1 / tg)} arrive en retard</h2><p>Un bus est « en retard » quand il atteint le dernier arrêt avec au moins {d.SEUIL} minutes de retard. Le pire moment est {hp["heure_depart"]:.0f} h, avec {ui.pc(hp["taux"], 0)} de retards.'
+        + (f' Là où un départ de plus serait le plus utile à essayer : la ligne {pr[0]["ligne_id"]}, entre {pr[0]["heure"]} h et {pr[0]["heure"] + 1} h.' if pr else "") + "</p></div>")
+with st.container(key="questions"):
+    for col, (vue, question, icone) in zip(st.columns(4), (("reseau", "Voir les bus bouger", "directions_bus"), ("creneaux", "À quelle heure y a-t-il des retards ?", "schedule"), ("ia", "Mon bus sera-t-il en retard ?", "neurology"), ("decision", "Où ajouter un départ ?", "alt_route"))):
+        col.page_link(f"vues/{vue}.py", label=question, icon=f":material/{icone}:", width="stretch")
+st.html('<h2 class="section">Explorer les chiffres</h2>')
 with st.container(key="carte_filtres"):
     a, b, c = st.columns([3, 2, 2])
     choix = a.multiselect("Lignes", d.lignes(), key="f_ap_lignes", placeholder="Toutes les lignes", format_func=d.nom_ligne)
@@ -26,7 +33,7 @@ def ecart(taux):
     r = lambda x: x["retards"].sum() / x["trajets"].sum() if taux else x["retard_moyen"].mul(x["trajets"]).sum() / x["trajets"].sum()
     e = r(x2) - r(x1)
     txt = f"{ui.nb(abs(100 * e), 1)} point{'s' if abs(100 * e) >= 2 else ''}" if taux else f"{ui.nb(abs(e), 1)} min"
-    return f'<b class="{"pire" if e > 0 else "mieux"}">{"▲" if e > 0 else "▼"} {txt}</b> entre les deux moitiés de la période'
+    return f'<b class="{"pire" if e > 0 else "mieux"}">{"▲" if e > 0 else "▼"} {txt}</b> dans la seconde moitié de la période'
 
 
 ui.kpis([
@@ -37,7 +44,7 @@ ui.kpis([
     {"nom": "Lignes", "valeur": ui.nb(t["ligne_id"].nunique()), "icone": "route", "note": f"{t.groupby(['ligne_id', 'heure_depart'], observed=True).ngroups} créneaux ligne et heure"}])
 
 g, h = st.columns([2, 1])
-with g, ui.carte("tendance", "Évolution quotidienne", "Les bandes grises marquent les week-ends."):
+with g, ui.carte("tendance", "Jour après jour", "Les bandes grises marquent les week-ends."):
     m = st.segmented_control("Mesure", ["Taux de retard", "Trajets en retard", "Retard moyen"], default="Taux de retard", key="f_ap_mesure", label_visibility="collapsed") or "Taux de retard"
     col, suf = {"Taux de retard": ("taux", ".1%"), "Trajets en retard": ("retards", ",.0f"), "Retard moyen": ("retard_moyen", ".1f")}[m]
     f = go.Figure(go.Scatter(x=q["date"], y=q[col], mode="lines+markers", name=m, line=dict(color=j["s1"], width=2.5), marker=dict(size=7, line=dict(color=j["surface"], width=2)), fill="tozeroy", fillcolor=alpha(j["s1"], .12),
@@ -46,20 +53,20 @@ with g, ui.carte("tendance", "Évolution quotidienne", "Les bandes grises marque
         f.add_vrect(x0=x - np.timedelta64(12, "h"), x1=x + np.timedelta64(12, "h"), fillcolor=j["neutre"], opacity=.13, line_width=0, layer="below")
     f.update_xaxes(tickformat="%d/%m", showspikes=True, spikecolor=j["neutre"], spikethickness=1); f.update_yaxes(tickformat=".0%" if col == "taux" else "", rangemode="tozero", ticksuffix=" min" if col == "retard_moyen" else "")
     ui.figure(f, "g_tendance", 330)
-with h, ui.carte("ecarts", "Écart à l'arrivée", "Répartition des trajets. À droite du trait, ils comptent en retard."):
+with h, ui.carte("ecarts", "De combien les bus sont-ils en retard ?", "À gauche de 0, le bus est en avance. En rose, il compte en retard."):
     e = (t["retard_s"] / 60).clip(-15, 45); n, bords = np.histogram(e, bins=np.arange(-15, 46, 2.5)); mil = (bords[:-1] + bords[1:]) / 2
     f = go.Figure(go.Bar(x=mil, y=n, marker_color=[j["s2"] if x >= d.SEUIL else j["s1"] for x in mil], customdata=np.c_[bords[:-1], bords[1:], n / n.sum()], hovertemplate="De %{customdata[0]} à %{customdata[1]} min<br>%{y:,} trajets (%{customdata[2]:.1%})<extra></extra>"))
     f.add_vline(x=d.SEUIL, line=dict(color=j["texte"], width=1.5, dash="dot")); f.update_layout(bargap=.12); f.update_xaxes(ticksuffix=" min", tickvals=[-10, 0, 10, 20, 30, 40])
     ui.figure(f, "g_ecarts", 384)
 
 g, h = st.columns([1, 1])
-with g, ui.carte("lignes", "Les lignes qui cumulent le plus de retards", "Barre pâle : tous les trajets. Barre vive : trajets en retard."):
+with g, ui.carte("lignes", "Les lignes qui cumulent le plus de retards", "Barre pâle : tous les trajets. Barre rose : ceux en retard, avec leur part."):
     l = d.taux(t, "ligne_id").nlargest(12, "retards")[::-1]
-    f = go.Figure([go.Bar(y=l["ligne_id"], x=l["trajets"], orientation="h", name="Trajets", marker_color=j["total"], hovertemplate="Ligne %{y} : %{x:,} trajets<extra></extra>"),
-                   go.Bar(y=l["ligne_id"], x=l["retards"], orientation="h", name="En retard", marker_color=j["s1"], customdata=l["taux"], text=[ui.pc(v, 0) for v in l["taux"]], textposition="outside", textfont=dict(color=j["texte"]), hovertemplate="Ligne %{y} : %{x:,} en retard (%{customdata:.1%})<extra></extra>")])
+    l = l.assign(nom="Ligne " + l["ligne_id"].astype(str)); f = go.Figure([go.Bar(y=l["nom"], x=l["trajets"], orientation="h", name="Trajets", marker_color=j["total"], hovertemplate="%{y} : %{x:,} trajets<extra></extra>"),
+                   go.Bar(y=l["nom"], x=l["retards"], orientation="h", name="En retard", marker_color=j["s2"], customdata=l["taux"], text=[ui.pc(v, 0) for v in l["taux"]], textposition="outside", textfont=dict(color=j["texte"]), hovertemplate="%{y} : %{x:,} en retard (%{customdata:.1%})<extra></extra>")])
     f.update_layout(barmode="overlay"); f.update_yaxes(type="category", showgrid=False); f.update_xaxes(showgrid=True)
     ui.figure(f, "g_lignes", 400)
-with h, ui.carte("niveaux", "Répartition des créneaux par niveau", d.REGLE_NIVEAUX):
+with h, ui.carte("niveaux", "Combien de créneaux posent problème ?", "Un créneau est une ligne à une heure donnée, par exemple la ligne 28 à 17 h. " + d.REGLE_NIVEAUX):
     s = d.taux(t[t["heure_depart"].between(d.H0, d.H1)], ["ligne_id", "heure_depart"]); s = s[s["trajets"] >= d.MIN]
     if s.empty: ui.note(f"Aucun créneau n'atteint {d.MIN} trajets avec ces filtres : aucun niveau n'est affiché.")
     else:

@@ -9,14 +9,19 @@ from recommander import FACTEUR
 
 j, T = J(), d.trajets(); R, G = d.decision(); C, source = d.creneaux(); M, _ = d.mesures()
 F, B = "foret_aleatoire", "gradient_boosting"
-ui.entete("Aide à la décision", "Où ajouter un départ en priorité ? La réponse croise les retards d'avril et le risque annoncé par les deux modèles.", [("database", source)])
+ui.entete("Aide à la décision", "Où ajouter un départ en priorité ? La réponse croise les retards d'avril et le risque annoncé par les deux modèles.", [("database", source)] if source == "MongoDB" else [])
 if not R: ui.vide("Aucun créneau retenu", "Aucun créneau ne remplit tous les critères."); st.stop()
 nom = lambda c: f"Ligne {c['ligne_id']}, {c['heure']} h"
 i = st.selectbox("Créneau examiné", range(len(R)), key="f_de_choix", format_func=lambda k: f"{k + 1}. {nom(R[k])}" + (" (recommandé)" if k == 0 else ""), width=340)
 c = R[i]; jr = sorted(c["par_jour"], key=lambda x: x["nb_retards"] / x["nb_trajets"], reverse=True)[:2]
 st.html(f'<div class="heros"><p><b>{"Recommandation" if i == 0 else f"Candidat n° {i + 1}"}</b></p><h2>{"Essayer un départ de plus" if i == 0 else "Créneau à surveiller"} : ligne {c["ligne_id"]}, entre {c["heure"]} h et {c["heure"] + 1} h</h2>'
         f'<p>{c["nb_retards"]} trajets sur {c["nb_trajets"]} sont arrivés avec au moins {d.SEUIL} minutes de retard en avril 2024. Jours à cibler : {jr[0]["nom"]} et {jr[1]["nom"]}.</p>'
-        f'<div class="g"><div><b>{ui.pc(c["taux_retard"])}</b><span>taux de retard observé</span></div><div><b>{ui.nb(c["taux_retard"] / G, 1)} fois</b><span>la moyenne du réseau</span></div><div><b>{ui.pc(c["risques"][F])}</b><span>risque selon la forêt</span></div><div><b>{ui.pc(c["risques"][B])}</b><span>risque selon le boosting</span></div></div></div>')
+        f'<div class="g"><div><b>{ui.pc(c["taux_retard"])}</b><span>taux de retard observé</span></div><div><b>{ui.nb(c["taux_retard"] / G, 1)} fois</b><span>la moyenne du réseau</span></div><div><b>{ui.pc(c["risques"][F])}</b><span>risque prédit, forêt aléatoire</span></div><div><b>{ui.pc(c["risques"][B])}</b><span>risque prédit, gradient boosting</span></div></div></div>')
+pire = T[(T["ligne_id"] == c["ligne_id"]) & (T["heure_depart"] == c["heure"])].groupby("date")["en_retard"].sum().idxmax()
+if st.button(f"Voir ces bus en mouvement, le {pire.day} avril à {c['heure']} h (le jour avec le plus de retards)", icon=":material/directions_bus:"):
+    st.session_state.f_ca_jour = pire.date()
+    st.session_state.f_ca_vue, st.session_state.f_ca_lignes, st.session_state.heure_film = "Bus en mouvement", [c["ligne_id"]], c["heure"] * 60
+    st.switch_page("vues/reseau.py")
 
 g, h = st.columns([1.15, 1])
 u = T[(T["ligne_id"] == c["ligne_id"]) & (T["heure_depart"] == c["heure"])]
@@ -32,7 +37,7 @@ with g, ui.carte("pourquoi", "Pourquoi ce créneau ?" if i else "Pourquoi renfor
 with h, ui.carte("jours", "Retards par jour de la semaine", nom(c)):
     p = pd.DataFrame(c["par_jour"]).sort_values("jour")
     f = go.Figure([go.Bar(x=p["nom"], y=p["nb_trajets"], name="Tous les trajets", marker_color=j["total"], hovertemplate="%{x} : %{y} trajets<extra></extra>"),
-                   go.Bar(x=p["nom"], y=p["nb_retards"], name="En retard", marker_color=j["s1"], text=[ui.pc(a / b, 0) for a, b in zip(p["nb_retards"], p["nb_trajets"])], textposition="outside", textfont=dict(color=j["texte"]), hovertemplate="%{x} : %{y} en retard<extra></extra>")])
+                   go.Bar(x=p["nom"], y=p["nb_retards"], name="En retard", marker_color=j["s2"], text=[ui.pc(a / b, 0) for a, b in zip(p["nb_retards"], p["nb_trajets"])], textposition="outside", textfont=dict(color=j["texte"]), hovertemplate="%{x} : %{y} en retard<extra></extra>")])
     f.update_layout(barmode="overlay"); ui.figure(f, "g_jours", 400)
 
 with ui.carte("croisement", "Retards observés et risque prédit", f"Chaque point est un créneau d'au moins {d.MIN} trajets. En haut à droite, l'historique et les modèles sont d'accord. La taille suit le nombre de retards."):

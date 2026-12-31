@@ -44,7 +44,7 @@ def test_tous_les_fichiers_se_compilent():
         if ".venv" not in f.parts: compile(f.read_text(encoding="utf-8"), str(f), "exec")
 
 
-@pytest.mark.parametrize("module", ["commun.config", "commun.acces", "commun.protocole", "cache", "recommander", "coeur.donnees", "coeur.services", "coeur.version", "composants.theme", "composants.ui", "composants.carte"])
+@pytest.mark.parametrize("module", ["commun.config", "commun.acces", "commun.protocole", "cache", "recommander", "coeur.donnees", "coeur.services", "coeur.version", "composants.theme", "composants.ui", "composants.carte", "composants.rejeu", "coeur.rejeu"])
 def test_imports(module):
     importlib.import_module(module)
 
@@ -58,6 +58,17 @@ def test_pages(ouvrir, page, theme):
     assert "Résultats enregistrés" in h  # aucun service : l'application le dit
 
 
+def test_les_graphiques_suivent_le_theme_de_chaque_visiteur(ouvrir):
+    """Un visiteur en sombre ne doit pas changer les couleurs d'un autre en clair."""
+    import plotly.io as pio
+    from composants.theme import JETONS
+    avant = pio.templates.default
+    for theme in ("clair", "sombre"):
+        figures = [json.loads(x.proto.spec) for x in ouvrir("apercu", theme).get("plotly_chart")]
+        assert figures and {f["layout"]["template"]["layout"]["yaxis"]["gridcolor"] for f in figures} == {JETONS[theme]["grille"]}
+    assert pio.templates.default == avant
+
+
 def test_recommandation_affichee(ouvrir):
     h = html(ouvrir("decision"))
     assert "ligne 28, entre 17 h et 18 h" in h and "175 trajets sur 293" in h
@@ -68,16 +79,34 @@ def test_repartition_du_travail(ouvrir):
     assert "Qui a fait quoi ?" in h and "Gradient boosting</td><td class=\"\">Aya" in h and "Forêt aléatoire et référence</td><td class=\"\">Kaoutar" in h
 
 
+def retards_du_mois(a):
+    return sans_erreur(a.segmented_control(key="f_ca_vue").set_value("Retards du mois").run())
+
+
 def test_filtres_de_la_carte(ouvrir):
-    a = ouvrir("reseau")
+    a = retards_du_mois(ouvrir("reseau"))
     sans_erreur(a.multiselect(key="f_ca_lignes").set_value(["191"]).run())  # ligne sans trace officiel
     a.multiselect(key="f_ca_lignes").set_value(["28", "01"]).run()
     sans_erreur(a.selectbox(key="f_ca_couleur").set_value("Ligne").run())
 
 
 def test_aucun_trajet_donne_un_message(ouvrir):
-    a = ouvrir("reseau"); a.multiselect(key="f_ca_lignes").set_value(["191"]).run()
+    a = retards_du_mois(ouvrir("reseau")); a.multiselect(key="f_ca_lignes").set_value(["191"]).run()
     assert "Aucun trajet" in html(sans_erreur(a.slider(key="f_ca_heures").set_value((13, 13)).run()))
+
+
+def test_bus_en_mouvement(ouvrir):
+    a = ouvrir("reseau")
+    assert "D'où viennent ces positions ?" in [e.label for e in a.expander]
+    a = sans_erreur(a.multiselect(key="f_ca_lignes").set_value(["191"]).run())  # sans trace officiel : un message, pas une carte vide
+    assert "Aucun bus à montrer" in html(a)
+
+
+def test_de_la_decision_a_la_carte(ouvrir):
+    a = ouvrir("decision"); b = next(x for x in a.button if "en mouvement" in x.label)
+    assert "17 h" in b.label
+    sans_erreur(b.click().run())
+    assert a.session_state["f_ca_lignes"] == ["28"] and a.session_state["heure_film"] == 17 * 60
 
 
 def test_tableau_de_bord_de_l_etape_10(monkeypatch):

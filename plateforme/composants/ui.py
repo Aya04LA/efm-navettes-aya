@@ -5,7 +5,7 @@ from html import escape
 import streamlit as st
 from coeur.donnees import NIVEAUX, PERIODE, DonneesAbsentes, niveau
 
-from composants.theme import J
+from composants.theme import J, modele_plotly
 
 CONFIG = {"displayModeBar": False, "responsive": True}
 VAR = {"Faible": "Faible", "Modéré": "Modere", "Élevé": "Eleve", "Critique": "Critique"}
@@ -46,6 +46,7 @@ def carte(cle, titre=None, texte=None):
 
 
 def figure(fig, cle, hauteur=340, **k):
+    fig.layout.template = modele_plotly()  # par figure : un modele global serait partage entre les visiteurs, clair ou sombre
     fig.update_layout(height=hauteur, uirevision="fixe")
     return st.plotly_chart(fig, key=cle, theme=None, width="stretch", config=k.pop("config", CONFIG), **k)
 
